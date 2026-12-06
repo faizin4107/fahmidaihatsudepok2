@@ -24,22 +24,14 @@ import {
 } from 'lucide-react';
 import type { PublicCar, PublicPromo, PublicTestimonial } from '../lib/catalog';
 import { DEALER, SALES, waLink } from '../lib/contact';
+import { formatRupiah as fmtCurrency, monthlyInstallment, startPrice as getStartPrice } from '../lib/pricing';
 import HeroCarousel, { type HeroSlide } from './hero-carousel';
 import SalesContact from './sales-contact';
 import ScrollEffects from './scroll-effects';
 import Testimonials from './testimonials';
 
-const fmtCurrency = (n: number) =>
-  new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n);
-
 const fmtDate = (d: string) =>
   new Date(`${d}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-
-function getStartPrice(car: PublicCar): number | null {
-  if (car.price !== null && car.price > 0) return car.price;
-  const prices = car.variants.map((v) => v.price).filter((p): p is number => p !== null && p > 0);
-  return prices.length ? Math.min(...prices) : null;
-}
 
 const NAV_LINKS = [
   { href: '#home', label: 'Beranda' },
@@ -65,12 +57,9 @@ function Header() {
         </div>
       </div>
       <header className="header">
-        <a className="brand" href="#home">
-          <span className="brandmark">D</span>
-          <span>
-            <b>DAIHATSU</b>
-            <small>Depok • Sahabat Anda</small>
-          </span>
+        <a className="brand" href="#home" aria-label="Astra Daihatsu Depok, ke beranda">
+          <img className="brandlogo" src="/images/logo-header.png" alt="Astra Daihatsu" width={391} height={164} />
+          <span className="brandbranch">Cabang Depok</span>
         </a>
         <nav className="desktopnav" aria-label="Navigasi utama">
           {NAV_LINKS.map((item) => (
@@ -183,18 +172,13 @@ function CalculatorBox() {
   const [price, setPrice] = useState(220000000);
   const [dp, setDp] = useState(30000000);
   const [years, setYears] = useState(5);
-  const [rate, setRate] = useState(8.5);
 
   const safePrice = Math.max(0, price);
   const safeDp = Math.max(0, Math.min(dp, safePrice));
   const loan = Math.max(0, safePrice - safeDp);
   const dpPercent = safePrice > 0 ? Math.round((safeDp / safePrice) * 100) : 0;
 
-  const monthly = useMemo(() => {
-    const r = rate / 100 / 12;
-    const n = years * 12;
-    return r === 0 ? loan / n : (loan * r) / (1 - Math.pow(1 + r, -n));
-  }, [loan, years, rate]);
+  const monthly = monthlyInstallment(loan, years * 12);
 
   return (
     <div className="calcbox">
@@ -273,21 +257,6 @@ function CalculatorBox() {
               ))}
             </div>
           </div>
-
-          <label>
-            <span className="calclabel-row">
-              <span>Rate estimasi (% flat/thn)</span>
-              <b>{rate}%</b>
-            </span>
-            <input
-              type="number"
-              step="0.1"
-              min={0}
-              max={30}
-              value={rate}
-              onChange={(e) => setRate(Number(e.target.value))}
-            />
-          </label>
         </div>
       </div>
 
@@ -772,12 +741,9 @@ export default function HomeClient({
 
       <footer className="footer">
         <div className="footerbrand">
-          <div className="brand">
-            <span className="brandmark">D</span>
-            <span>
-              <b>DAIHATSU</b>
-              <small>Depok • Sahabat Anda</small>
-            </span>
+          <div className="brand footerlogo">
+            <img className="brandlogo" src="/images/logo-header.png" alt="Astra Daihatsu" width={391} height={164} loading="lazy" />
+            <span className="brandbranch">Cabang Depok</span>
           </div>
           <p>Informasi produk, promo dan konsultasi pembelian kendaraan Daihatsu bersama sales resmi.</p>
         </div>

@@ -1,24 +1,26 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, CheckCircle2, MessageCircle, ShieldCheck } from 'lucide-react';
-import { getActiveCar } from '../../../lib/catalog';
-import { OFFICIAL_ACCOUNTS, waLink } from '../../../lib/contact';
+import { ArrowRight, CarFront, CheckCircle2, ChevronRight, ShieldCheck } from 'lucide-react';
+import { getCarMedia } from '../../../lib/car-media';
+import { getActiveCar, listActiveCars, orEmpty } from '../../../lib/catalog';
+import { OFFICIAL_ACCOUNTS } from '../../../lib/contact';
+import { formatRupiah, startPrice } from '../../../lib/pricing';
 import ScrollEffects from '../../scroll-effects';
+import CarShowcase from './car-showcase';
+import { BuyPanel, CreditSimulation } from './car-purchase';
 
 // Data diambil per request agar mobil baru/yang diubah di admin langsung tampil.
 export const dynamic = 'force-dynamic';
 
 type Props = { params: Promise<{ slug: string }> };
-const money = (n: number) =>
-  new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const car = await getActiveCar((await params).slug);
   if (!car) return { title: 'Mobil tidak ditemukan' };
   return {
-    title: `Daihatsu ${car.name} | Harga & Konsultasi`,
-    description: `${car.description} Konsultasikan harga, promo dan simulasi Daihatsu ${car.name} melalui WhatsApp.`,
+    title: `Daihatsu ${car.name} | Harga, Warna & Simulasi Kredit`,
+    description: `${car.description} Cek pilihan warna, harga OTR tiap tipe, dan simulasi kredit Daihatsu ${car.name}.`,
     openGraph: car.image_url ? { images: [car.image_url] } : undefined,
   };
 }
@@ -26,74 +28,49 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CarPage({ params }: Props) {
   const car = await getActiveCar((await params).slug);
   if (!car) notFound();
-  const wa = waLink(`Halo Fahmi, saya tertarik dengan Daihatsu ${car.name}. Mohon info harga dan promo.`);
-  // Harga mulai: harga OTR mobil, atau harga varian termurah bila harga OTR belum diisi.
-  const variantPrices = car.variants.map((v) => v.price).filter((p): p is number => p !== null && p > 0);
-  const startPrice = car.price !== null && car.price > 0 ? car.price : variantPrices.length ? Math.min(...variantPrices) : null;
+  const [media, allCars] = await Promise.all([getCarMedia(car.slug), orEmpty(listActiveCars)]);
+  const basePrice = startPrice(car);
+  const otherCars = allCars.filter((c) => c.slug !== car.slug);
+  const hasShowcase = media.colors.length > 0 || media.gallery.length > 0 || Boolean(car.image_url);
 
   return (
     <main className="car-detail-page">
       <div className="scroll-progress" aria-hidden="true" />
       <ScrollEffects />
 
-      <div className="car-detail-nav">
-        <Link href="/" className="car-detail-back">
-          <ArrowLeft size={16} /> Kembali ke katalog
-        </Link>
-        <span className="car-detail-cat">{car.category}</span>
-      </div>
+      <nav className="car-breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li>
+            <Link href="/">Beranda</Link>
+          </li>
+          <li>
+            <ChevronRight size={14} aria-hidden="true" />
+            <Link href="/#cars">Mobil Baru</Link>
+          </li>
+          <li aria-current="page">
+            <ChevronRight size={14} aria-hidden="true" />
+            {car.name}
+          </li>
+        </ol>
+      </nav>
 
-      <section className="car-detail-hero" data-reveal>
-        <div className="car-detail-info">
-          <p className="eyebrow">DAIHATSU DEPOK</p>
-          <h1>Daihatsu {car.name}</h1>
-          <p className="car-detail-desc">{car.description}</p>
-
-          {startPrice !== null && (
-            <div className="car-detail-price">
-              <span>Harga OTR mulai</span>
-              <strong>{money(startPrice)}</strong>
-              <small>OTR dapat berubah sewaktu-waktu</small>
-            </div>
-          )}
-
-          <div className="car-detail-actions">
-            <a href={wa} target="_blank" rel="noopener noreferrer" className="wa">
-              <MessageCircle size={18} /> Konsultasi WhatsApp
-            </a>
-            <Link href="/#simulasi" className="secondary">
-              Simulasi Kredit
-            </Link>
-          </div>
-        </div>
-
-        {car.image_url && (
-          <figure className="car-detail-figure" data-parallax-box>
-            <div className="car-detail-frame">
-              <div className="car-detail-img-wrap" data-parallax="0.12" data-parallax-scale="0.05">
-                {/* Foto berukuran 960x600 (8:5), sama dengan bingkai katalog di home */}
-                <img src={car.image_url} alt={`Daihatsu ${car.name}`} width={960} height={600} />
-              </div>
-            </div>
-            {car.image_credit && (
-              <figcaption className="car-detail-credit">
-                Foto:{' '}
-                {car.image_credit_url ? (
-                  <a href={car.image_credit_url} target="_blank" rel="noreferrer">
-                    {car.image_credit}
-                  </a>
-                ) : (
-                  car.image_credit
-                )}
-              </figcaption>
-            )}
-          </figure>
+      <section className={`car-detail-hero${hasShowcase ? '' : ' is-single'}`}>
+        {hasShowcase && (
+          <CarShowcase
+            name={car.name}
+            colors={media.colors}
+            gallery={media.gallery}
+            fallbackImage={car.image_url}
+            credit={car.image_credit ? { text: car.image_credit, url: car.image_credit_url } : null}
+          />
         )}
+        <BuyPanel name={car.name} category={car.category} variants={car.variants} basePrice={basePrice} />
       </section>
 
-      {car.features.length > 0 && (
-        <section className="car-detail-block" data-reveal>
-          <h2>Informasi kendaraan</h2>
+      <section className="car-detail-block" data-reveal>
+        <h2>Informasi Daihatsu {car.name}</h2>
+        <p className="car-detail-desc">{car.description}</p>
+        {car.features.length > 0 && (
           <ul className="car-detail-features">
             {car.features.map((f) => (
               <li key={f}>
@@ -102,17 +79,17 @@ export default async function CarPage({ params }: Props) {
               </li>
             ))}
           </ul>
-        </section>
-      )}
+        )}
+      </section>
 
       {car.variants.length > 0 && (
         <section className="car-detail-block" data-reveal>
-          <h2>Pilihan varian &amp; harga</h2>
+          <h2>Pilihan tipe &amp; harga</h2>
           <div className="car-detail-table-wrap">
             <table className="car-detail-table">
               <thead>
                 <tr>
-                  <th>Varian</th>
+                  <th>Tipe</th>
                   <th>Harga OTR</th>
                 </tr>
               </thead>
@@ -120,17 +97,19 @@ export default async function CarPage({ params }: Props) {
                 {car.variants.map((v) => (
                   <tr key={v.name}>
                     <td>{v.name}</td>
-                    <td>{v.price ? money(v.price) : 'Hubungi sales'}</td>
+                    <td>{v.price ? formatRupiah(v.price) : 'Hubungi sales'}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
           <p className="car-detail-disclaimer">
-            Harga, varian, spesifikasi dan promo dapat berubah; konfirmasi informasi terbaru dengan sales.
+            Harga, tipe, spesifikasi dan promo dapat berubah; konfirmasi informasi terbaru dengan sales.
           </p>
         </section>
       )}
+
+      <CreditSimulation name={car.name} variants={car.variants} basePrice={basePrice} />
 
       <div className="car-detail-notice" data-reveal>
         <ShieldCheck size={20} />
@@ -140,6 +119,29 @@ export default async function CarPage({ params }: Props) {
           <Link href="/#pembayaran">Lihat nomor rekening resmi</Link>.
         </p>
       </div>
+
+      {otherCars.length > 0 && (
+        <section className="car-others" data-reveal>
+          <h2>Mobil Daihatsu lainnya</h2>
+          <div className="car-others-list">
+            {otherCars.map((c) => {
+              const price = startPrice(c);
+              return (
+                <Link key={c.slug} href={`/mobil/${c.slug}`} className="car-other">
+                  <div className="car-other-img">
+                    {c.image_url ? <img src={c.image_url} alt="" loading="lazy" /> : <CarFront size={32} />}
+                  </div>
+                  <b>Daihatsu {c.name}</b>
+                  <small>{price ? `Mulai ${formatRupiah(price)}` : c.category}</small>
+                  <span className="car-other-link">
+                    Lihat detail <ArrowRight size={14} />
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
     </main>
   );
 }

@@ -1,2 +1,12 @@
 node_modules
 .next
+# Rahasia & konfigurasi lokal (isi password database, jangan pernah di-commit)
+.env*.local
+.env.production
+
+# Gambar upload admin (foto pelanggan, dll.) — disimpan di UPLOAD_DIR server & di-backup terpisah
+/uploads
+
+# Arsip & cache build
+*.zip
+*.tsbuildinfo

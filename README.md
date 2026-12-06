@@ -75,6 +75,13 @@ Untuk mengatur mobil yang tampil di hero, ubah *Urutan tampil* di admin. Slide b
 - Gunakan foto *landscape* dengan mobil berada di tengah dan sedikit ruang kosong di sekelilingnya.
 - Bila foto bukan milik sendiri, isi kolom **Kredit foto** dan **Link sumber foto** sesuai lisensinya.
 
+### Warna & galeri di halaman detail (`/mobil/<slug>`)
+Diambil dari folder `public/images/<slug>/` (bukan dari admin); nama folder harus sama dengan **Slug URL** mobil:
+- `warna/<nama-warna>.png` → pilihan warna eksterior. Nama file menjadi nama warna (`icy-white.png` → "Icy White"); warna lingkaran pemilih ditebak dari kata kunci (white, silver, black, red, …). Gambar tampak depan berlatar putih, mis. 1000×600 px.
+- `galeri/*` → tab *Interior & Fitur*, diurutkan menurut nama file.
+
+Bila folder `warna/` tidak ada, halaman detail memakai foto katalog dari admin. Gambar otomatis dikecilkan & dikonversi ke WebP oleh Next.js saat ditampilkan, tetapi simpan file maksimal ±2000 px agar repo tidak membengkak.
+
 ## Kebijakan privasi
 Halaman `/kebijakan-privasi` (`app/kebijakan-privasi/page.tsx`) menjelaskan data yang dikumpulkan, tujuan, pembagian ke dealer/leasing, layanan pihak ketiga (WhatsApp, Google Maps), dan hak pengunjung menurut UU PDP No. 27/2022. **Perbarui isinya** (dan tanggal `UPDATED`) bila menambah formulir, Google Analytics, atau layanan pihak ketiga lain. Sebaiknya ditinjau oleh dealer/bagian legal sebelum publikasi.
 
