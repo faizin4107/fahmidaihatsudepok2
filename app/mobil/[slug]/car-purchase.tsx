@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { Calculator, MessageCircle } from 'lucide-react';
 import type { Variant } from '../../../lib/catalog';
 import { waLink } from '../../../lib/contact';
-import { formatRupiah, monthlyInstallment } from '../../../lib/pricing';
+import { formatRupiah, monthlyInstallment, totalDownPayment } from '../../../lib/pricing';
+import CreditSimulator from '../../credit-simulator';
 
 // Angka "Kredit mulai" di panel: uang muka minimum dan tenor terpanjang dari simulasi.
 const DP_OPTIONS = [20, 30, 40, 50, 60, 70];
@@ -52,7 +53,7 @@ export function BuyPanel({ name, category, variants, basePrice }: PanelProps) {
         {price ? (
           <p>
             Kredit mulai <b>{formatRupiah(monthlyInstallment(price * (1 - MIN_DP / 100), MAX_TENOR))}</b>/bln ×{' '}
-            {MAX_TENOR} · uang muka {formatRupiah(price * (MIN_DP / 100))}
+            {MAX_TENOR} · TDP mulai {formatRupiah(totalDownPayment(price, price * (MIN_DP / 100)))}
           </p>
         ) : null}
       </div>
@@ -110,110 +111,21 @@ export function BuyPanel({ name, category, variants, basePrice }: PanelProps) {
   );
 }
 
-type SimulationProps = { name: string; variants: Variant[]; basePrice: number | null };
+type SimulationProps = { slug: string; name: string; fallbackImage?: string; variants: Variant[]; basePrice: number | null };
 
-export function CreditSimulation({ name, variants, basePrice }: SimulationProps) {
+export function CreditSimulation({ slug, name, fallbackImage, variants, basePrice }: SimulationProps) {
   const priced = variants.filter((v): v is { name: string; price: number } => v.price !== null && v.price > 0);
-  const options = priced.length ? priced : basePrice ? [{ name, price: basePrice }] : [];
-  const [optionIndex, setOptionIndex] = useState(0);
-  const [dpPercent, setDpPercent] = useState(MIN_DP);
-  const [months, setMonths] = useState(MAX_TENOR);
-  if (!options.length) return null;
-
-  const option = options[optionIndex];
-  const dp = option.price * (dpPercent / 100);
-  const loan = option.price - dp;
-  const monthly = monthlyInstallment(loan, months);
-  const label = option.name === name ? `Daihatsu ${name}` : `Daihatsu ${name} ${option.name}`;
+  if (!priced.length && !basePrice) return null;
 
   return (
     <section className="car-detail-block car-credit" id="simulasi-kredit" data-reveal>
       <h2>Simulasi kredit {name}</h2>
-      <div className="car-credit-grid">
-        <div className="car-credit-form">
-          {options.length > 1 && (
-            <label className="car-field">
-              <span>Tipe mobil</span>
-              <select value={optionIndex} onChange={(e) => setOptionIndex(Number(e.target.value))}>
-                {options.map((o, i) => (
-                  <option key={o.name} value={i}>
-                    {o.name} — {formatRupiah(o.price)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          <div className="car-field">
-            <span>Uang muka (% dari harga OTR)</span>
-            <div className="tenor-pills" role="group" aria-label="Pilih uang muka">
-              {DP_OPTIONS.map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  aria-pressed={dpPercent === p}
-                  className={`tenor-pill${dpPercent === p ? ' is-active' : ''}`}
-                  onClick={() => setDpPercent(p)}
-                >
-                  {p}%
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="car-field">
-            <span>Jangka waktu</span>
-            <div className="tenor-pills" role="group" aria-label="Pilih jangka waktu">
-              {TENOR_OPTIONS.map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  aria-pressed={months === m}
-                  className={`tenor-pill${months === m ? ' is-active' : ''}`}
-                  onClick={() => setMonths(m)}
-                >
-                  {m} bln
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="car-credit-result" aria-live="polite">
-          <span>Estimasi angsuran per bulan</span>
-          <strong>{formatRupiah(monthly)}</strong>
-          <dl>
-            <div>
-              <dt>Harga OTR</dt>
-              <dd>{formatRupiah(option.price)}</dd>
-            </div>
-            <div>
-              <dt>Total uang muka ({dpPercent}%)</dt>
-              <dd>{formatRupiah(dp)}</dd>
-            </div>
-            <div>
-              <dt>Pokok pembiayaan</dt>
-              <dd>{formatRupiah(loan)}</dd>
-            </div>
-            <div>
-              <dt>Tenor</dt>
-              <dd>{months} bulan</dd>
-            </div>
-          </dl>
-          <a
-            className="wa"
-            target="_blank"
-            rel="noopener noreferrer"
-            href={waLink(
-              `Halo Fahmi, mohon konfirmasi simulasi kredit ${label}. Harga ${formatRupiah(option.price)}, DP ${dpPercent}% (${formatRupiah(dp)}), tenor ${months} bulan, estimasi ${formatRupiah(monthly)} per bulan.`,
-            )}
-          >
-            <MessageCircle size={17} /> Kirim simulasi ke WhatsApp
-          </a>
-        </div>
-      </div>
-      <p className="car-detail-disclaimer">
-        Simulasi bersifat estimasi, bukan penawaran pembiayaan. Uang muka belum termasuk biaya admin dan biaya lain;
-        nilai aktual mengikuti program, asuransi dan persetujuan leasing.
-      </p>
+      <CreditSimulator
+        filterSlug={slug}
+        carName={name}
+        fallbackImage={fallbackImage}
+        customVariants={priced.length ? priced : basePrice ? [{ name, price: basePrice }] : []}
+      />
     </section>
   );
 }

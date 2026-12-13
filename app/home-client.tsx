@@ -24,7 +24,8 @@ import {
 } from 'lucide-react';
 import type { PublicCar, PublicPromo, PublicTestimonial } from '../lib/catalog';
 import { DEALER, SALES, waLink } from '../lib/contact';
-import { formatRupiah as fmtCurrency, monthlyInstallment, startPrice as getStartPrice } from '../lib/pricing';
+import { formatRupiah as fmtCurrency, startPrice as getStartPrice } from '../lib/pricing';
+import CreditSimulator from './credit-simulator';
 import HeroCarousel, { type HeroSlide } from './hero-carousel';
 import SalesContact from './sales-contact';
 import ScrollEffects from './scroll-effects';
@@ -168,131 +169,6 @@ function PromoCard({ promo }: { promo: PublicPromo }) {
   );
 }
 
-function CalculatorBox() {
-  const [price, setPrice] = useState(220000000);
-  const [dp, setDp] = useState(30000000);
-  const [years, setYears] = useState(5);
-
-  const safePrice = Math.max(0, price);
-  const safeDp = Math.max(0, Math.min(dp, safePrice));
-  const loan = Math.max(0, safePrice - safeDp);
-  const dpPercent = safePrice > 0 ? Math.round((safeDp / safePrice) * 100) : 0;
-
-  const monthly = monthlyInstallment(loan, years * 12);
-
-  return (
-    <div className="calcbox">
-      <div className="calcpanel">
-        <div className="calcintro">
-          <div className="calcicon">
-            <Calculator size={26} />
-          </div>
-          <div>
-            <h3>Simulasi Kredit</h3>
-            <p>Geser atau sesuaikan angka untuk melihat estimasi angsuran.</p>
-          </div>
-        </div>
-
-        <div className="calcinputs">
-          <label>
-            <span className="calclabel-row">
-              <span>Harga kendaraan</span>
-              <b>{fmtCurrency(safePrice)}</b>
-            </span>
-            <input
-              type="number"
-              min={50000000}
-              step={1000000}
-              value={price}
-              onChange={(e) => setPrice(Number(e.target.value))}
-            />
-            <input
-              type="range"
-              className="calcrange"
-              min={100000000}
-              max={500000000}
-              step={5000000}
-              value={Math.min(500000000, Math.max(100000000, safePrice))}
-              onChange={(e) => setPrice(Number(e.target.value))}
-              aria-label="Geser harga kendaraan"
-            />
-          </label>
-
-          <label>
-            <span className="calclabel-row">
-              <span>Uang muka ({dpPercent}%)</span>
-              <b>{fmtCurrency(safeDp)}</b>
-            </span>
-            <input
-              type="number"
-              min={0}
-              step={1000000}
-              value={dp}
-              onChange={(e) => setDp(Number(e.target.value))}
-            />
-            <input
-              type="range"
-              className="calcrange"
-              min={0}
-              max={Math.max(10000000, safePrice)}
-              step={2000000}
-              value={safeDp}
-              onChange={(e) => setDp(Number(e.target.value))}
-              aria-label="Geser uang muka"
-            />
-          </label>
-
-          <div className="calclabel-group">
-            <span className="calclabel-title">Tenor cicilan</span>
-            <div className="tenor-pills" role="group" aria-label="Pilih tenor cicilan">
-              {[1, 2, 3, 4, 5, 6, 7, 8].map((y) => (
-                <button
-                  key={y}
-                  type="button"
-                  className={`tenor-pill${years === y ? ' is-active' : ''}`}
-                  onClick={() => setYears(y)}
-                >
-                  {y} thn
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="calcresult">
-        <div className="calcresult-top">
-          <span>Estimasi angsuran per bulan</span>
-          <strong>{fmtCurrency(monthly)}</strong>
-        </div>
-        <div className="calcbreakdown">
-          <div>
-            <span>Pokok pembiayaan</span>
-            <b>{fmtCurrency(loan)}</b>
-          </div>
-          <div>
-            <span>Tenor</span>
-            <b>{years * 12} bulan</b>
-          </div>
-        </div>
-        <small>
-          Simulasi ilustratif; bukan penawaran pembiayaan. Nilai aktual mengikuti program, biaya, asuransi dan
-          persetujuan leasing.
-        </small>
-        <a
-          className="wa"
-          href={waLink(
-            `Halo Fahmi, mohon konfirmasi simulasi kredit. Harga ${fmtCurrency(safePrice)}, DP ${fmtCurrency(safeDp)}, tenor ${years} tahun, estimasi ${fmtCurrency(monthly)} per bulan.`,
-          )}
-          target="_blank"
-          rel="noreferrer"
-        >
-          <MessageCircle size={17} /> Kirim simulasi ke WhatsApp
-        </a>
-      </div>
-    </div>
-  );
-}
 
 function BottomNav() {
   return (
@@ -641,10 +517,10 @@ export default function HomeClient({
           <div>
             <p className="eyebrow">RENCANAKAN PEMBELIAN</p>
             <h2>Simulasi kredit Daihatsu</h2>
-            <p>Sesuaikan DP dan tenor untuk melihat estimasi angsuran bulanan Anda.</p>
+            <p>Pilih tipe mobil dan sesuaikan DP bayar untuk melihat estimasi cicilan 12–60 bulan.</p>
           </div>
         </div>
-        <CalculatorBox />
+        <CreditSimulator />
       </section>
 
       <section className="benefits" id="about" data-reveal>

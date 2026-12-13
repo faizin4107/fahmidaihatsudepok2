@@ -109,7 +109,7 @@ export default async function CarPage({ params }: Props) {
         </section>
       )}
 
-      <CreditSimulation name={car.name} variants={car.variants} basePrice={basePrice} />
+      <CreditSimulation slug={car.slug} name={car.name} fallbackImage={car.image_url} variants={car.variants} basePrice={basePrice} />
 
       <div className="car-detail-notice" data-reveal>
         <ShieldCheck size={20} />

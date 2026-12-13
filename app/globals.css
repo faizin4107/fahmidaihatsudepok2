@@ -3599,3 +3599,459 @@ html.is-scrolled .header {
     padding: 20px;
   }
 }
+
+/* ===== Live Credit Simulator (Screenshot-inspired Daihatsu Board) ===== */
+.sim-board {
+  background: linear-gradient(155deg, #8e1127 0%, #720b1e 55%, #550715 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 24px;
+  padding: 22px 26px 24px;
+  color: #fff;
+  box-shadow: 0 24px 60px rgba(72, 6, 18, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.sim-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.sim-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+}
+
+.sim-brand-mark {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.sim-brand-mark span {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  background: var(--red);
+  display: block;
+}
+
+.sim-brand strong {
+  font-family: Manrope, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+}
+
+.sim-brand-sub {
+  color: rgba(255, 255, 255, 0.78);
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.sim-top-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sim-branch {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.sim-tradein-btn {
+  background: #f6f1e6;
+  color: #5b0918;
+  font-weight: 800;
+  font-size: 13px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.sim-tradein-btn:hover {
+  background: #fff;
+  transform: translateY(-1px);
+}
+
+.sim-main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.3fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.sim-car-card {
+  background: #f6f1e6;
+  color: #231819;
+  border-radius: 20px;
+  padding: 20px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.sim-car-img-wrap {
+  width: 100%;
+  flex: 1;
+  min-height: 145px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sim-car-img-wrap img {
+  max-width: 100%;
+  max-height: 165px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 12px 18px rgba(35, 24, 25, 0.16));
+}
+
+.sim-car-title {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sim-car-title span {
+  font-family: Manrope, sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  color: #7a1426;
+}
+
+.sim-car-title strong {
+  font-family: Manrope, sans-serif;
+  font-size: clamp(14px, 1.6vw, 18px);
+  font-weight: 800;
+  line-height: 1.25;
+  color: #231819;
+}
+
+.sim-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.sim-row {
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 18px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 70px;
+}
+
+.sim-row-label {
+  font-size: 15px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.88);
+  white-space: nowrap;
+}
+
+.sim-dp-pct {
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.sim-row-value {
+  font-family: Manrope, sans-serif;
+  font-size: clamp(23px, 2.7vw, 33px);
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: #fff;
+}
+
+.sim-row-select {
+  position: relative;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.sim-row-select:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.sim-select-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.sim-select-wrap select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  color: #0f172a;
+  background: #fff;
+}
+
+.sim-select-display {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  font-family: Manrope, sans-serif;
+  font-size: clamp(14px, 1.5vw, 18px);
+  font-weight: 800;
+  color: #fff;
+  text-align: right;
+  max-width: 100%;
+}
+
+.sim-select-display span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sim-select-display svg {
+  flex: none;
+  opacity: 0.9;
+}
+
+.sim-row-dp {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding-top: 14px;
+  padding-bottom: 12px;
+}
+
+.sim-dp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sim-dp-input {
+  width: 100%;
+  max-width: 260px;
+  background: rgba(0, 0, 0, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 12px;
+  padding: 6px 12px;
+  font-family: Manrope, sans-serif;
+  font-size: clamp(22px, 2.5vw, 31px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: #fff;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.sim-dp-input:focus {
+  outline: none;
+  background: rgba(0, 0, 0, 0.28);
+  border-color: rgba(255, 255, 255, 0.65);
+}
+
+.sim-dp-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sim-dp-breakdown {
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.78);
+  line-height: 1.4;
+}
+
+.sim-dp-presets {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.sim-dp-chip {
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.09);
+  color: rgba(255, 255, 255, 0.92);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sim-dp-chip:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.sim-dp-chip.is-active {
+  background: #f6f1e6;
+  border-color: #f6f1e6;
+  color: #610a1a;
+}
+
+.sim-tenors {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.sim-tenor-card {
+  background: #f6f1e6;
+  color: #231819;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  padding: 18px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.22s var(--ease-out-expo), box-shadow 0.22s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.sim-tenor-card:hover {
+  transform: translateY(-2px);
+  background: #fffdf8;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+}
+
+.sim-tenor-card.is-active {
+  background: #fff;
+  border-color: #ffd166;
+  box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.32), 0 12px 26px rgba(0, 0, 0, 0.2);
+}
+
+.sim-tenor-label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #6c5f60;
+}
+
+.sim-tenor-amount {
+  font-family: Manrope, sans-serif;
+  font-size: clamp(17px, 1.9vw, 24px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.4px;
+  color: #231819;
+}
+
+.sim-strip {
+  background: rgba(0, 0, 0, 0.24);
+  border-radius: 12px;
+  padding: 11px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 13.5px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.sim-strip b {
+  color: #fff;
+  font-weight: 700;
+}
+
+.sim-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.sim-disclaimer {
+  margin: 0;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.78);
+  line-height: 1.5;
+}
+
+.sim-wa-btn {
+  padding: 11px 20px;
+  font-size: 14px;
+  flex: none;
+}
+
+@media (max-width: 960px) {
+  .sim-main-grid {
+    grid-template-columns: 1fr;
+  }
+  .sim-tenors {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .sim-board {
+    padding: 18px 14px 20px;
+    border-radius: 20px;
+  }
+  .sim-row {
+    padding: 13px 14px;
+    min-height: 60px;
+  }
+  .sim-dp-top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .sim-dp-input {
+    max-width: none;
+  }
+  .sim-dp-presets {
+    justify-content: flex-start;
+  }
+  .sim-tenors {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sim-tenors .sim-tenor-card:last-child {
+    grid-column: 1 / -1;
+  }
+  .sim-bottom {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .sim-wa-btn {
+    width: 100%;
+  }
+}
+
